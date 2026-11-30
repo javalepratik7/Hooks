@@ -1,6 +1,6 @@
 # React Hooks: Quick Revision
 
-A one-page refresher for all 15 built-in hooks. Each hook has its own folder with a runnable demo, a detailed `README.md` and an `INTERVIEW_QA.md`.
+A one-page refresher for all 15 built-in hooks plus custom hooks. Each hook has its own folder with a runnable demo, a detailed `README.md` and an `INTERVIEW_QA.md`.
 
 ## Cheat sheet
 
@@ -21,6 +21,7 @@ A one-page refresher for all 15 built-in hooks. Each hook has its own folder wit
 | `useId` | Unique IDs that match on server and client | [useId](useId) |
 | `useSyncExternalStore` | Subscribe safely to data outside React | [useSyncExternalStore](useSyncExternalStore) |
 | `useDebugValue` | Label custom hooks in React DevTools | [useDebugValue](useDebugValue) |
+| **Custom hooks** | Your own reusable `useX` logic built from other hooks | [customHooks](customHooks) |
 
 ---
 
@@ -231,6 +232,37 @@ useDebugValue(date, d => d.toLocaleString());   // formatter runs only when insp
 ```
 - Labels **custom hooks** in React DevTools. No effect on the app.
 - Use mainly in shared/library hooks.
+
+---
+
+## Custom hooks
+
+```jsx
+function useToggle(initial = false) {
+  const [on, setOn] = useState(initial);
+  const toggle = useCallback(() => setOn(v => !v), []);
+  return [on, toggle];
+}
+```
+- A function named **`use...`** that calls other hooks. Extracts reusable **stateful logic**.
+- Shares **logic, not state**: every component calling it gets its own state.
+- Return an **array** for 1–2 values, an **object** for many.
+- Wrap returned functions in `useCallback`; always clean up.
+- Store incoming callbacks in a **ref** to avoid stale closures (`useInterval`, `useOnClickOutside`).
+- Replaces HOCs and render props. Test with `renderHook`.
+- No hooks inside? Then it's a utility, not a `useX`.
+
+| Must-know custom hook | Built on |
+|---|---|
+| `useToggle` | `useState` + `useCallback` |
+| `useDebounce` | `useState` + `useEffect` + `setTimeout` cleanup |
+| `useFetch` | `useState` + `useEffect` + `AbortController` |
+| `useLocalStorage` | Lazy `useState` + `useEffect` |
+| `usePrevious` | `useRef` + `useEffect` |
+| `useOnClickOutside` | `useEffect` + document listener + `ref.contains` |
+| `useWindowSize` / `useMediaQuery` | Resize listener / `useSyncExternalStore` |
+| `useInterval` | Latest-callback `useRef` + `setInterval` |
+| `useIntersectionObserver` | `useRef` + `IntersectionObserver` |
 
 ---
 
