@@ -22,6 +22,7 @@ A one-page refresher for all 15 built-in hooks plus custom hooks. Each hook has 
 | `useSyncExternalStore` | Subscribe safely to data outside React | [useSyncExternalStore](useSyncExternalStore) |
 | `useDebugValue` | Label custom hooks in React DevTools | [useDebugValue](useDebugValue) |
 | **Custom hooks** | Your own reusable `useX` logic built from other hooks | [customHooks](customHooks) |
+| `useForm` *(react-hook-form)* | Form values, validation and submit with few re-renders | [useForm](useForm) |
 
 ---
 
@@ -263,6 +264,25 @@ function useToggle(initial = false) {
 | `useWindowSize` / `useMediaQuery` | Resize listener / `useSyncExternalStore` |
 | `useInterval` | Latest-callback `useRef` + `setInterval` |
 | `useIntersectionObserver` | `useRef` + `IntersectionObserver` |
+
+---
+
+## Library hook: useForm (react-hook-form)
+
+```jsx
+// npm i react-hook-form
+const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm({ defaultValues: { email: '' } });
+<form onSubmit={handleSubmit(onSubmit)}>
+  <input {...register('email', { required: 'Required' })} />
+  {errors.email?.message}
+</form>
+```
+- **Uncontrolled** inputs read through refs, so no re-render per keystroke.
+- `handleSubmit` validates first, then calls `onSubmit(data)`.
+- Rules: `required`, `min/max`, `minLength/maxLength`, `pattern`, `validate` (sync/async, gets all values).
+- `watch` re-renders the form; `useWatch` only the caller; `getValues` never.
+- `Controller` for controlled UI components; `useFieldArray` for dynamic lists (key = `field.id`).
+- `reset(data)` after load/save; `setError` for server errors; `resolver: zodResolver(schema)` for schemas.
 
 ---
 
